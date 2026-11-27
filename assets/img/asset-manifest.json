@@ -1,0 +1,65 @@
+{
+ "note": "すべて生成の仮写真。公開前に実写真へ差し替え",
+ "assets": [
+  {
+   "file": "event-campus.jpg",
+   "kind": "generated",
+   "generator": "ChatGPT Images via Codex CLI image_gen (model id not returned)",
+   "prompt": "mocks/prompts/assets.md",
+   "sha256": "50338902573c021d2cd0353685760b5770d0657701f6c7d239a25f1343667997"
+  },
+  {
+   "file": "event-hall.jpg",
+   "kind": "generated",
+   "generator": "ChatGPT Images via Codex CLI image_gen (model id not returned)",
+   "prompt": "mocks/prompts/assets.md",
+   "sha256": "e14b51964b6136a338220b033584a220728b2571a8dc4eb4fac4181cd42c9146"
+  },
+  {
+   "file": "event-wafer.jpg",
+   "kind": "generated",
+   "generator": "ChatGPT Images via Codex CLI image_gen (model id not returned)",
+   "prompt": "mocks/prompts/assets.md",
+   "sha256": "05f8edb398ed88df41efca043c97f51329763d1213c433797d5db00d374d6966"
+  },
+  {
+   "file": "hero-towers.jpg",
+   "kind": "generated",
+   "generator": "ChatGPT Images via Codex CLI image_gen (model id not returned)",
+   "prompt": "mocks/prompts/assets.md",
+   "sha256": "e5ac15bfb23eafe97a2c13a40bd3efc5c12756e1c87ebac5b860322cfef462de"
+  },
+  {
+   "file": "hero-v3a.jpg",
+   "kind": "generated",
+   "generator": "ChatGPT Images via Codex CLI image_gen (model id not returned)",
+   "prompt": "mocks/prompts/assets.md#hero-v3",
+   "sha256": "0c11862849ea3ad8d127cd113e916bcec2afafbd03a14356732c96038ea53cb3"
+  },
+  {
+   "file": "hero-v3b.jpg",
+   "kind": "generated",
+   "generator": "ChatGPT Images via Codex CLI image_gen (model id not returned)",
+   "prompt": "mocks/prompts/assets.md#hero-v3",
+   "sha256": "ffe1d03838e8bbf01b22e34ee395e93cbe0db43ea6a00c09632959939e4f7a00"
+  },
+  {
+   "file": "official/emblem.png",
+   "kind": "official",
+   "source": "https://www.iee.jp/assets/kansai/images/common/logo.png (cropped)",
+   "sha256": "7328d5ad758fd68597a0d37ff9220f13fb6e300154282c1ccf5b9144643362e5"
+  },
+  {
+   "file": "official/logo-ieej.png",
+   "kind": "official",
+   "source": "https://www.iee.jp/assets/kansai/images/common/logo.png",
+   "sha256": "57a6976f379c2fa5838d4936c221720fe23958bfa3fa7f28bc4eeff3c5eebafa"
+  },
+  {
+   "file": "official/apple-touch-icon.png",
+   "kind": "official",
+   "source": "https://www.iee.jp/apple-touch-icon.png",
+   "sha256": "59279dde2e4f209c943a61f5103caac3619e0a8283d01c4ce970e3f6b6e57d4a"
+  }
+ ]
+}
