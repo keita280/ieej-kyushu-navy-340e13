@@ -3,6 +3,135 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* ---------- 動きとあしらい ---------- */
+  var reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = reduceMq.matches;
+  var noAnim = reduce || /[?&]noanim\b/.test(location.search) || !('IntersectionObserver' in window);
+  if (!noAnim) document.documentElement.classList.add('anim');
+
+  // 回路の線（TOPのヒーロー線と下層の見出し帯）
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var head = $('.page-head');
+  if (head) {
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'head-circuit circuit');
+    svg.setAttribute('viewBox', '0 0 520 220');
+    svg.setAttribute('preserveAspectRatio', 'xMaxYMid slice');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML =
+      '<path d="M520 40H400l-40 40H250l-30-30H150" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+      '<path d="M520 70H420l-30 30v40l30 30h100" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".8"/>' +
+      '<path d="M520 190H330l-30-30H210" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+      '<path d="M360 80v-50h-60" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/>' +
+      '<circle cx="150" cy="50" r="3.5" fill="currentColor"/><circle cx="300" cy="30" r="3" fill="currentColor"/>' +
+      '<circle cx="210" cy="160" r="3.5" fill="currentColor"/><circle cx="420" cy="170" r="3" fill="currentColor"/>';
+    head.insertBefore(svg, head.firstChild);
+  }
+  $$('.hero-lines').forEach(function (s) { s.classList.add('circuit'); });
+  $$('.circuit').forEach(function (s, si) {
+    $$('path', s).forEach(function (p, i) {
+      var len = Math.ceil(p.getTotalLength ? p.getTotalLength() : 400);
+      p.classList.add('base');
+      p.style.setProperty('--len', len);
+      p.style.setProperty('--delay', (0.3 + si * 0.25 + i * 0.18) + 's');
+      var pulse = p.cloneNode();
+      pulse.setAttribute('class', 'pulse');
+      pulse.removeAttribute('opacity');
+      pulse.style.setProperty('--len', len);
+      pulse.style.setProperty('--delay', (0.3 + si * 0.25 + i * 0.7) + 's');
+      p.parentNode.insertBefore(pulse, p.nextSibling);
+    });
+    $$('circle', s).forEach(function (c, i) { c.style.setProperty('--delay', (i * 0.6) + 's'); });
+  });
+
+  // スクロールで現れる
+  if (!noAnim) {
+    var targets = [
+      '.notice-box', '.upcoming .sec-head', '.event-card', '.aud-card', '.news .sec-head', '.news .tabs', '.news-list li',
+      '.num-card', '.panel', '.join-box', '.h-bar',
+      '.status-tabs', '.filters', '.ev-item', '.side > *', '.page-main > *', '.page-single > *:not(.sec)',
+      '.sec > *:not(.h-bar)', '.award-card', '.steps li', '.gate-grid li', '.pref-grid li', '.checks li', '.smap > li',
+      '.footer-top > *'
+    ].join(',');
+    var els = $$(targets).filter(function (el) { return !el.closest('.hero') && !el.closest('.page-head') && !el.closest('.drawer'); });
+    var groups = new Map();
+    els.forEach(function (el) {
+      el.classList.add('reveal');
+      var p = el.parentNode, n = groups.get(p) || 0;
+      el.style.setProperty('--rd', Math.min(n, 6) * 0.08 + 's');
+      groups.set(p, n + 1);
+    });
+    // 表示し終えたら reveal を外す（ホバーの「浮く」を邪魔しない）
+    var revealDone = function (el) { el.classList.toggle('reveal', false); el.classList.toggle('is-in', false); el.classList.add('seen'); el.style.removeProperty('--rd'); };
+    var revealShow = function (el) {
+      if (!el.classList.contains('reveal') || el.classList.contains('is-in')) return;
+      el.classList.add('is-in');
+      io.unobserve(el);
+      if (el.classList.contains('num-card')) countUp(el);
+      setTimeout(function () { revealDone(el); }, 1500);
+    };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) revealShow(en.target); });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    els.forEach(function (el) { io.observe(el); });
+    // 絞り込み・タブで表示が変わったものはすぐ見せる
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[role="tab"], .pill')) setTimeout(function () { $$('.reveal:not(.is-in)').forEach(function (el) { if (el.offsetParent && el.getBoundingClientRect().top < innerHeight) revealShow(el); }); }, 30);
+    });
+    // キーボードで移った先がまだ透明なら、すぐ見せる
+    document.addEventListener('focusin', function (e) {
+      var r = e.target.closest && e.target.closest('.reveal');
+      while (r) { r.style.transition = 'none'; revealShow(r); r = r.parentElement && r.parentElement.closest('.reveal'); }
+    });
+    // 閲覧中に「視差効果を減らす」をオンにしたら、すべて止めて見せる
+    reduceMq.addEventListener('change', function (m) {
+      if (!m.matches) return;
+      reduce = true;
+      document.documentElement.classList.toggle('anim', false);
+      $$('.reveal').forEach(revealDone);
+    });
+  }
+
+  // 数字を数え上げる
+  function countUp(card) {
+    if (reduce) return;
+    var v = $('.v', card);
+    var node = v && v.firstChild;
+    if (!node || node.nodeType !== 3) return;
+    var target = parseInt(node.textContent.replace(/,/g, ''), 10);
+    if (!target) return;
+    var t0 = null, dur = 1400;
+    var step = function (t) {
+      if (!t0) t0 = t;
+      var k = reduce ? 1 : Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      node.textContent = Math.round(target * e).toLocaleString('ja-JP');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // 読み進み具合のバーと、上に戻るボタン
+  var bar = document.createElement('div');
+  bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+  var top = document.createElement('button');
+  top.className = 'to-top'; top.type = 'button'; top.setAttribute('aria-label', 'ページの先頭へ戻る');
+  top.innerHTML = '<svg class="icon"><use href="#i-arrow"/></svg>';
+  document.body.appendChild(top);
+  top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); var b = $('.brand'); if (b) b.focus({ preventScroll: true }); });
+  var ticking = false;
+  var onScroll = function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      var h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+      top.classList.toggle('is-on', scrollY > 600);
+      ticking = false;
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   /* search panel */
   var searchBtn = $('[data-search-toggle]');
   var panel = $('#search-panel');

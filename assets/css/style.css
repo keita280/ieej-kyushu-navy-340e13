@@ -892,3 +892,119 @@ img.brand-mark { width: auto; height: 3.25rem; border: 0; border-radius: 0; }
 @media (max-width: 1023px) { img.brand-mark { height: 2.75rem; } }
 @media (max-width: 767px) { img.brand-mark { height: 2.4rem; } .footer-brand .name img { height: 1.8rem; } }
 .footer-brand .name { white-space: nowrap; font-size: 1.375rem; }
+
+/* =====================================================================
+   動きとあしらい（2026-11-27 本人「ちょっとリッチに」）
+   - 配置・文言はカンプのまま。上に重ねる演出だけ。
+   - html.anim は JS が付ける（JSなし・動きを減らす設定では何も隠さない）。
+   ===================================================================== */
+:root { --ease: cubic-bezier(.22, .8, .24, 1); }
+
+/* hero：写真をゆっくり寄せる */
+.hero { background: var(--navy); overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; z-index: -2; background: url("../img/hero-v3a.jpg") 50% 62% / cover no-repeat; transform-origin: 55% 60%; }
+html.anim .hero-bg { animation: heroZoom 28s var(--ease) both; }
+@keyframes heroZoom { 0% { transform: scale(1.1); opacity: .6; } 10% { transform: scale(1.0); opacity: 1; } 100% { transform: scale(1.05); } }
+html.anim .hero-prefs, html.anim .hero h1 span, html.anim .hero-lead, html.anim .hero-actions { animation: rise .9s var(--ease) both; }
+html.anim .hero-prefs { animation-delay: .05s; }
+html.anim .hero h1 span:nth-child(1) { animation-delay: .12s; }
+html.anim .hero h1 span:nth-child(2) { animation-delay: .2s; }
+html.anim .hero h1 span:nth-child(3) { animation-delay: .28s; }
+html.anim .hero h1 span:nth-child(4) { animation-delay: .36s; }
+html.anim .hero-lead { animation-delay: .46s; }
+html.anim .hero-actions { animation-delay: .54s; }
+html.anim .feature-card { animation: riseCard .9s .25s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes riseCard { from { opacity: 0; transform: translateY(40px) scale(.98); } to { opacity: 1; transform: none; } }
+.hero h1 span { will-change: transform; }
+
+/* 回路の線：線が描かれ、光の粒が流れる */
+.circuit path.base { stroke-dasharray: var(--len); stroke-dashoffset: 0; }
+html.anim .circuit path.base { stroke-dashoffset: var(--len); animation: draw 1.8s var(--ease) forwards; animation-delay: var(--delay, .3s); }
+.circuit path.pulse { stroke: var(--amber); stroke-width: 2.4; stroke-linecap: round; fill: none; opacity: 0; }
+html.anim .circuit path.pulse { stroke-dasharray: 14 var(--len); animation: pulse 3.2s linear 1; animation-delay: calc(var(--delay, .3s) + 1.6s); }
+.circuit circle { transform-box: fill-box; transform-origin: center; }
+html.anim .circuit circle { animation: node 2.4s ease-in-out 2; animation-delay: var(--delay, .3s); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pulse { 0% { stroke-dashoffset: 14; opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; } }
+@keyframes node { 0%, 100% { opacity: .5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.6); } }
+
+/* 下層の見出し帯：右に回路のあしらい＋アンバーの線 */
+.page-head { position: relative; overflow: hidden; }
+.page-head > .container { position: relative; z-index: 1; }
+.head-circuit { position: absolute; right: 0; top: 0; height: 100%; width: min(44%, 32rem); color: #9fb3cc; pointer-events: none; }
+.page-head::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, var(--navy) 0 62%, var(--amber) 62% 100%); transform-origin: left; }
+html.anim .page-head::after { animation: grow 1.2s .2s var(--ease) both; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
+html.anim .page-head .breadcrumb, html.anim .page-head .chips, html.anim .page-head h1, html.anim .page-head > .container > p, html.anim .page-head .head-meta, html.anim .page-head .article-meta { animation: rise .8s var(--ease) both; }
+html.anim .page-head .chips { animation-delay: .08s; }
+html.anim .page-head h1 { animation-delay: .14s; }
+html.anim .page-head > .container > p, html.anim .page-head .head-meta, html.anim .page-head .article-meta { animation-delay: .26s; }
+
+/* スクロールで現れる */
+html.anim .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--rd, 0s); }
+html.anim .reveal.is-in { opacity: 1; transform: none; }
+html.anim .h-bar.reveal { transform: translateX(-14px); }
+html.anim .h-bar.reveal.is-in { transform: none; }
+html.anim .h-bar.reveal::before { transform: scaleY(0); transition: transform .7s .25s var(--ease); }
+html.anim .h-bar.reveal.is-in::before { transform: none; }
+
+/* 紺の帯：回路の模様と光のすじ */
+.join-box, .apply-card, .cta-band, .mail-card { position: relative; overflow: hidden; isolation: isolate; }
+.join-box::before, .apply-card::after, .cta-band::before, .mail-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .16;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='180' viewBox='0 0 360 180' fill='none' stroke='%23ffffff' stroke-width='1.4'%3E%3Cpath d='M0 40h90l30 30h70l20-20h150'/%3E%3Cpath d='M0 120h60l30-30h80l40 40h150'/%3E%3Cpath d='M210 70v60l20 20h130'/%3E%3Cpath d='M90 40V10h80'/%3E%3Ccircle cx='170' cy='10' r='3' fill='%23ffffff'/%3E%3Ccircle cx='190' cy='70' r='3' fill='%23ffffff'/%3E%3Ccircle cx='170' cy='90' r='3' fill='%23ffffff'/%3E%3Ccircle cx='230' cy='150' r='3' fill='%23ffffff'/%3E%3C/svg%3E") right center / 360px 180px repeat-y;
+  -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%); mask-image: linear-gradient(90deg, transparent 20%, #000 75%);
+}
+.join-box::after, .cta-band::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .12), transparent); transform: skewX(-18deg);
+}
+html.anim .join-box::after, html.anim .cta-band::after { animation: sheen 2.4s .6s ease-in-out 1 both; }
+@keyframes sheen { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(560%) skewX(-18deg); } }
+.apply-card h2, .apply-card p, .apply-card .btn { position: relative; }
+
+/* ホバー：カードが浮き、写真が寄る */
+.event-card, .aud-card, .award-card, .gate-grid a, .ev-item, .steps li, .num-card, .panel, .side-card {
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
+}
+.event-card:hover, .award-card:hover, .gate-grid a:hover, .ev-item:hover, .aud-card:hover {
+  transform: translateY(-4px); box-shadow: 0 2px 4px rgba(11, 42, 74, .06), 0 14px 32px rgba(11, 42, 74, .14);
+}
+.event-card .photo img, .ev-item .thumb img, .feature-card .photo img, .detail-photo img { transition: transform 1.2s var(--ease); }
+.event-card:hover .photo img, .ev-item:hover .thumb img, .feature-card:hover .photo img { transform: scale(1.06); }
+.btn .icon, .link-arrow .icon { transition: transform .3s var(--ease); }
+.btn:hover .icon, .link-arrow:hover .icon { transform: translateX(4px); }
+.btn-navy { position: relative; overflow: hidden; }
+.btn-navy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .18) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s var(--ease); }
+.btn-navy:hover::after { transform: translateX(120%); }
+.gnav a:not([aria-current])::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.15rem; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--navy) 0 50%, var(--amber) 50% 100%); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+.gnav a:not([aria-current]):hover::after { transform: scaleX(1); }
+.news-list a { transition: background .25s; }
+.news-list a:hover { background: #f7f9fb; }
+
+/* 数字：アンバーの下線 */
+.num-card { position: relative; overflow: hidden; }
+.num-card::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 3rem; height: 3px; background: var(--amber); transform: translateX(-50%) scaleX(0); transition: transform .8s .4s var(--ease); }
+.num-card.is-in::after, .num-card.seen::after, html:not(.anim) .num-card::after { transform: translateX(-50%) scaleX(1); }
+
+/* 読み進み具合のバーと、上に戻るボタン */
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; background: linear-gradient(90deg, var(--navy), var(--amber)); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.to-top {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 55; width: 3.25rem; height: 3.25rem; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--navy); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(11, 42, 74, .3);
+  opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; transition: opacity .3s, transform .3s var(--ease), background .2s, visibility 0s .3s;
+}
+.to-top.is-on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .3s, transform .3s var(--ease), background .2s, visibility 0s; }
+.to-top:hover { background: var(--navy-2); }
+.to-top .icon { font-size: 1.4rem; transform: rotate(-90deg); }
+.to-top::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--amber); opacity: .8; }
+@media (max-width: 767px) { .to-top { display: none; } .head-circuit { width: 70%; opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hero-bg { transform: none !important; }
+}
+
+/* スマホ：写真の位置（元の .hero の指定を .hero-bg に引き継ぐ） */
+@media (max-width: 767px) { .hero-bg { background-position: 24% 0; background-size: auto 34rem; } }
